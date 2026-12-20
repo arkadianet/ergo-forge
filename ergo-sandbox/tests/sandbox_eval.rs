@@ -452,6 +452,33 @@ fn self_index_makes_the_named_input_self_and_keeps_input_order() {
 }
 
 #[test]
+fn self_index_keeps_the_listed_script_as_self_proposition_bytes() {
+    // The SELF input lists its own script (a 12-byte tree) while a probe source
+    // is evaluated against it: SELF.propositionBytes and INPUTS(1).propositionBytes
+    // must be the listed script, not the probe's compiled tree.
+    let probe = |src: &str| {
+        format!(
+            r#"{{"source":"{src}","height":1,"selfIndex":1,
+                "inputs":[{{"value":7,"ergoTree":"10010101d17300"}},
+                          {{"value":9,"ergoTree":"100204000400d19373007301"}}]}}"#
+        )
+    };
+    for src in [
+        "sigmaProp(SELF.propositionBytes.size == 12)",
+        "sigmaProp(INPUTS(1).propositionBytes.size == 12)",
+        "sigmaProp(INPUTS(1).propositionBytes == SELF.propositionBytes)",
+        "sigmaProp(INPUTS(0).propositionBytes.size == 7)",
+    ] {
+        let out = eval_json(&probe(src));
+        assert_eq!(out.verdict, Verdict::Pass, "{src}: {out:?}");
+    }
+    // An input that omits `ergoTree` still takes the tree under evaluation.
+    let omitted = r#"{"source":"sigmaProp(SELF.propositionBytes.size > 0 && INPUTS(1).propositionBytes == SELF.propositionBytes)",
+        "height":1,"selfIndex":1,"inputs":[{"value":7,"ergoTree":"10010101d17300"},{"value":9}]}"#;
+    assert_eq!(eval_json(omitted).verdict, Verdict::Pass);
+}
+
+#[test]
 fn self_index_out_of_range_or_with_self_box_is_an_error() {
     let sc: ergo_sandbox::Scenario = serde_json::from_str(
         r#"{"source":"sigmaProp(true)","height":1,"selfIndex":3,"inputs":[{"value":1}]}"#,

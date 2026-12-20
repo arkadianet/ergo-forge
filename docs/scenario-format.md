@@ -24,7 +24,7 @@ A JSON object. Keys are camelCase. Unknown keys are ignored.
 | `network` | `"mainnet"` (default) or `"testnet"` | Address encodings only. |
 | `height` | integer | `CONTEXT.HEIGHT`. |
 | `selfBox` | box | The box being spent. Default: a synthetic box carrying the evaluated tree, value 0. |
-| `selfIndex` | integer | Alternative to `selfBox`: SELF is `inputs[selfIndex]`, and `inputs` is the whole input list in transaction order. That input may omit `ergoTree`. |
+| `selfIndex` | integer | Alternative to `selfBox`: SELF is `inputs[selfIndex]`, and `inputs` is the whole input list in transaction order. That input may omit `ergoTree` (it then takes the evaluated tree); a listed `ergoTree` is what `SELF.propositionBytes` returns, even when it differs from the evaluated `tree`/`source`. |
 | `inputs` | array of box | `CONTEXT.INPUTS`. Under `selfBox`, SELF is prepended at index 0. |
 | `outputs` | array of box | `CONTEXT.OUTPUTS`. |
 | `dataInputs` | array of box | `CONTEXT.dataInputs`. |

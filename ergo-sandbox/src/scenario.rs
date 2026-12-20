@@ -53,7 +53,9 @@ pub struct Scenario {
     /// Alternative to `selfBox`: SELF is `inputs[selfIndex]`, and `inputs`
     /// is the whole input list in transaction order — how a real
     /// transaction is validated (`CONTEXT.INPUTS(selfIndex) == SELF`). That
-    /// input may omit `ergoTree` (it is the tree under evaluation).
+    /// input may omit `ergoTree` (it is the tree under evaluation); when it
+    /// lists one, that script is SELF's `propositionBytes`, even if it
+    /// differs from the evaluated `tree`/`source`.
     #[serde(default)]
     pub self_index: Option<usize>,
     /// Transaction inputs (CONTEXT.INPUTS). Index 0 is conventionally SELF;
