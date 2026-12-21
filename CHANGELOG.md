@@ -2,6 +2,11 @@
 
 ## Unreleased — audit discovery workbench
 
+- Fix: with `selfIndex`, a SELF input that lists its own `ergoTree` keeps it.
+  Before, the evaluated tree replaced it, so `SELF.propositionBytes` and
+  `INPUTS(selfIndex).propositionBytes` returned a probe's compiled tree instead
+  of the real box script. The evaluated tree is now only the fallback for a
+  SELF input without `ergoTree`; `selfBox` is unchanged.
 - `ergo-es lock` and `verify-lock` honour an explicit `--tree-version N`: the
   tree header is exactly vN, with the size flag, for any script. Without the
   flag nothing changes (v0 unless a v6 method needs v3). Library:

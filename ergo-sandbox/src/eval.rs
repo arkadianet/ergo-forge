@@ -174,7 +174,16 @@ pub fn eval_scenario(sc: &Scenario) -> Result<EvalOutcome, SandboxError> {
             }
             let mut inputs: Vec<EvalBox> = Vec::with_capacity(sc.inputs.len());
             for (k, b) in sc.inputs.iter().enumerate() {
-                let default_tree = if k == i {
+                // SELF falls back to the tree under evaluation only when the
+                // input omits its own `ergoTree`. A listed script is the box's
+                // real script and wins: `SELF.propositionBytes` (and
+                // `INPUTS(selfIndex).propositionBytes`) must answer with it
+                // even when a probe or fixed `source` is evaluated against it.
+                let omits_tree = b
+                    .ergo_tree
+                    .as_deref()
+                    .map_or(true, |t| t.trim().is_empty());
+                let default_tree = if k == i && omits_tree {
                     Some(tree_bytes.as_slice())
                 } else {
                     None
